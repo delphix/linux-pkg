@@ -69,6 +69,69 @@ def allhashes:
   (.hashes // [])
   + [ (.externalReferences // [])[] | select(.type == "build-meta") | .hashes[]? ];
 
+# Third-party programs Syft finds inside packages.
+#
+# Syft's binary cataloger recognises some programs from their version banner,
+# not from any package metadata, and types them "application". Mend's
+# CycloneDX importer skips that type ("Unsupported component type:
+# APPLICATION"), so as they come from Syft these programs never reach Mend.
+# bundled_binary(), applied to each component after de-duplication, retypes
+# them "library", the type Mend imports, and for three of them also corrects
+# the identity Syft built from the banner.
+#
+# They get no purl: none of the package ecosystems describes where these
+# binaries came from (a pkg:conan purl, for one, would claim Conan's build,
+# which is not the same binary). Mend cannot identify a component without a
+# purl it supports, but the SBOM still lists each program with its correct
+# name, version and CPE for every other consumer.
+
+# The NVD-style CPE for this component's version.
+def cpe($vendor; $product):
+  "cpe:2.3:a:\($vendor):\($product):\(.version):*:*:*:*:*:*:*";
+
+# Give a component a new name, CPE and purl (none when $purl is null), typed
+# "library". Syft's candidate CPEs (syft:cpe23) are dropped: they were all
+# built from the name Syft read from the banner, so none of them is NVD's.
+def reidentify($name; $cpe; $purl):
+  .type = "library"
+  | .name = $name
+  | .cpe = $cpe
+  | if $purl == null then del(.purl) else .purl = $purl end
+  | .properties = [ (.properties // [])[] | select(.name != "syft:cpe23") ]
+  | if (.properties | length) == 0 then del(.properties) else . end;
+
+def bundled_binary:
+  # Only versioned "application" components are bundled programs Syft
+  # recognised; everything else passes through unchanged.
+  if .type != "application" or .version == null or .version == "UNKNOWN" then .
+
+  # 7-Zip. Syft's name is right, but its CPEs are built from it as written
+  # (7-Zip:7-Zip, 7:7-Zip), not NVD's 7-zip:7-zip. Use NVD's.
+  elif .name == "7-Zip" then
+    reidentify("7-Zip"; cpe("7-zip"; "7-zip"); null)
+
+  # OpenSSL. Syft names it after the banner, "The OpenSSL Toolkit", and its
+  # CPEs use that name, which no vulnerability database knows. Rename it
+  # and use NVD's openssl:openssl.
+  elif .name == "The OpenSSL Toolkit" then
+    reidentify("OpenSSL"; cpe("openssl"; "openssl"); null)
+
+  # stunnel. The banner gives a name with the version and build target in
+  # it ("stunnel 5.77 for x64-pc-mingw32-gnu"). Rename it "stunnel" and use
+  # NVD's stunnel:stunnel.
+  elif (.name | startswith("stunnel ")) then
+    reidentify("stunnel"; cpe("stunnel"; "stunnel"); null)
+
+  # bash, jq, node and rust already have a correct name, pkg:generic purl
+  # and CPE from Syft. Only the type changes, so Mend imports them.
+  elif (.purl // "" | test("^pkg:generic/(bash|jq|node|rust)@")) then
+    .type = "library"
+
+  # Anything else -- Delphix's own programs (getpids, dlpxrunas) and those
+  # whose origin is not confirmed (cli*/gui*, libssp-0, mssql-jdbc_auth) --
+  # is left as Syft found it.
+  else . end;
+
 def keepprops:
   [ (.properties // [])[]
     | select(.name | test("^syft:(cpe23|package:type)$")) ];
@@ -110,6 +173,7 @@ def keepprops:
         | if (.hashes             | length) == 0 then del(.hashes)             else . end
         | if (.properties         | length) == 0 then del(.properties)         else . end
       )
+    | map(bundled_binary)
   )
 
 # Mend's CycloneDX importer only treats metadata.component as the project root
