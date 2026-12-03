@@ -17,15 +17,15 @@
 # shellcheck disable=SC2034
 
 DEFAULT_PACKAGE_GIT_URL="https://github.com/delphix/connstat.git"
-PACKAGE_DEPENDENCIES="@linux-kernel dwarves"
+PACKAGE_DEPENDENCIES="@linux-kernel"
 
 function prepare() {
 	logmust install_pkgs \
 		debhelper \
 		dpkg-dev \
+		dwarves \
 		llvm
 	logmust install_kernel_headers_and_dbgsyms
-	logmust install_pkgs "$DEPDIR"/dwarves/*.deb
 }
 
 function build() {
