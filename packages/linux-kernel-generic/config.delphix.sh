@@ -38,7 +38,15 @@ function prepare() {
 }
 
 function build() {
-	logmust kernel_build "generic"
+	#
+	# do_tools_bpftool=false
+	#   Ubuntu's resolute kernel source runs the bpftool documentation
+	#   step in install-tools whenever do_tools_bpftool is true, even
+	#   when do_tools_common is false. That step reads a tools tree that
+	#   is only created when do_tools_common is true, so the build fails.
+	#   We do not ship the bpftool package built from the kernel source.
+	#
+	logmust kernel_build "generic" "do_tools_bpftool=false"
 }
 
 function update_upstream() {
