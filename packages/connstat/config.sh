@@ -23,7 +23,7 @@ function prepare() {
 	logmust install_pkgs \
 		debhelper \
 		dpkg-dev \
-		llvm-14
+		llvm
 	logmust install_kernel_headers_and_dbgsyms
 	logmust install_pkgs "$DEPDIR"/dwarves/*.deb
 }

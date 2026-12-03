@@ -58,7 +58,7 @@ function prepare() {
 		libtirpc-dev \
 		libtool \
 		libudev-dev \
-		llvm-14 \
+		llvm \
 		lsb-release \
 		lsscsi \
 		parted \
