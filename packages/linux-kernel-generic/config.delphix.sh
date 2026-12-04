@@ -51,7 +51,18 @@ function build() {
 	#   do_tools_bpftool=false whenever DEB_SOURCE is not "linux", so the
 	#   cloud flavors never reach that block.
 	#
-	logmust kernel_build "generic" "do_tools_bpftool=false"
+	# do_tools_perf_python=false
+	#   Ubuntu's install-perarch step installs the perf Python binding
+	#   unconditionally, but perf only builds it when its libpython
+	#   feature test passes. On the Jenkins builders that test failed
+	#   ("No 'Python.h' was found") even with python3-dev installed, so
+	#   the install step failed with perf.*.so missing. We do not use
+	#   the binding, so do not require it. perf itself is still built
+	#   and installed.
+	#
+	logmust kernel_build "generic" \
+		"do_tools_bpftool=false" \
+		"do_tools_perf_python=false"
 }
 
 function update_upstream() {
