@@ -17,7 +17,7 @@
 # shellcheck disable=SC2034
 
 DEFAULT_PACKAGE_GIT_URL="https://github.com/delphix/zfs.git"
-PACKAGE_DEPENDENCIES="@linux-kernel delphix-rust delphix-go dwarves"
+PACKAGE_DEPENDENCIES="@linux-kernel delphix-rust delphix-go"
 
 UPSTREAM_GIT_URL="https://github.com/openzfs/zfs.git"
 UPSTREAM_GIT_BRANCH="master"
@@ -45,6 +45,7 @@ function prepare() {
 		dh-python \
 		dh-dkms \
 		dkms \
+		dwarves \
 		fakeroot \
 		gawk \
 		ksh \
@@ -58,7 +59,7 @@ function prepare() {
 		libtirpc-dev \
 		libtool \
 		libudev-dev \
-		llvm-14 \
+		llvm \
 		lsb-release \
 		lsscsi \
 		parted \
@@ -72,7 +73,6 @@ function prepare() {
 	logmust install_pkgs "$DEPDIR"/delphix-rust/*.deb
 	logmust cargo install cargo-bundle-licenses@2.1.1 --locked
 	logmust install_pkgs "$DEPDIR"/delphix-go/*.deb
-	logmust install_pkgs "$DEPDIR"/dwarves/*.deb
 }
 
 function checkstyle() {
