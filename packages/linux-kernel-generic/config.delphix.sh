@@ -38,7 +38,20 @@ function prepare() {
 }
 
 function build() {
-	logmust kernel_build "generic"
+	#
+	# do_tools_bpftool=false
+	#   Ubuntu's resolute kernel source runs the bpftool documentation
+	#   step in install-tools whenever do_tools_bpftool is true, even
+	#   when do_tools_common is false. That step reads a tools tree that
+	#   is only created when do_tools_common is true, so the build fails.
+	#   We do not ship the bpftool package built from the kernel source,
+	#   or the linux-bpf-dev package (vmlinux.h) that goes with it.
+	#
+	#   Only generic needs this. Ubuntu's debian/rules sets
+	#   do_tools_bpftool=false whenever DEB_SOURCE is not "linux", so the
+	#   cloud flavors never reach that block.
+	#
+	logmust kernel_build "generic" "do_tools_bpftool=false"
 }
 
 function update_upstream() {
