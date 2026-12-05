@@ -147,6 +147,13 @@ function fetch() {
 		"perl-base_5.38.2-3.2ubuntu0.7_amd64.deb 38045b6be63d521ab389b2fe619f0d22ad0582191605e6108a4c51b452090265"
 		"perl-modules-5.38_5.38.2-3.2ubuntu0.7_all.deb 8d2652aa897458aa2482be38d1d0fb26745e87450ab5b620b33180ab0078190c"
 		"libperl5.38t64_5.38.2-3.2ubuntu0.7_amd64.deb 134f2d9341d97b8a3582df4d646f8da19d505aa75eb42e67cefb7570c42be7cc"
+		# USN-9196-1 (DLPX-101535): backport expat 2.6.1-2ubuntu0.8 to the
+		# patch-track appliance. Fixes 10 CVEs, including CVE-2026-102633, CVE-2026-113351, CVE-2026-115506
+		# (full list in the Jira ticket).
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"libexpat1_2.6.1-2ubuntu0.8_amd64.deb 2f602b6436fc3364c17cdc185c9108f8a7ed223577966bac300a4dc3a2291417"
+
 	)
 
 	local url="http://artifactory.delphix.com/artifactory/linux-pkg/misc-debs"
