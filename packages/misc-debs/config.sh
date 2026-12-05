@@ -170,6 +170,17 @@ function fetch() {
 		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
 		# which already carries this fix.
 		"libtiff6_4.5.1+git230720-4ubuntu2.7_amd64.deb dfe7b0f947c08295b57fb8115dac4a322ae738b9680fa522eacb216399ef0ade"
+		# USN-9200-1 (DLPX-101540): backport elfutils 0.190-1.1ubuntu0.2 to the
+		# patch-track appliance. Fixes CVE-2025-1352, CVE-2025-1376.
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"libelf1t64_0.190-1.1ubuntu0.2_amd64.deb 5c801e4dcaa377b8d122f55551d9a1b846c75f126608ab053636c1472b44a008"
+		"libdebuginfod-common_0.190-1.1ubuntu0.2_all.deb 76ad09cbbf43b8d99455f61317025292aac814cd04fe1bf492773423ea504454"
+		"libasm1t64_0.190-1.1ubuntu0.2_amd64.deb ee22b6ca6b221ec5e83211f56c5193bce27d6d226316823a63ed54ae7804de1d"
+		"elfutils_0.190-1.1ubuntu0.2_amd64.deb b46deb96aaeb57bcc859eacb0c4d6f296aa2f051f15aabda04e3e95766788471"
+		"libdebuginfod1t64_0.190-1.1ubuntu0.2_amd64.deb 8425f730ac53f15b75885a81ad8c9cee75585bcac18c5b5bc955315a87ca3fd4"
+		"libdw1t64_0.190-1.1ubuntu0.2_amd64.deb c800c13afd056e8338c0cc56f8b74fd48174d75758fb7c1bb97046b4fd9f3cdb"
+		"libelf-dev_0.190-1.1ubuntu0.2_amd64.deb fddd7d143ef90c8d146019828d328936f253f363cb0671f5ea0dccd90fb05c11"
 
 	)
 
