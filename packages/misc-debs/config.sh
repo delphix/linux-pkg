@@ -147,6 +147,13 @@ function fetch() {
 		"perl-base_5.38.2-3.2ubuntu0.7_amd64.deb 38045b6be63d521ab389b2fe619f0d22ad0582191605e6108a4c51b452090265"
 		"perl-modules-5.38_5.38.2-3.2ubuntu0.7_all.deb 8d2652aa897458aa2482be38d1d0fb26745e87450ab5b620b33180ab0078190c"
 		"libperl5.38t64_5.38.2-3.2ubuntu0.7_amd64.deb 134f2d9341d97b8a3582df4d646f8da19d505aa75eb42e67cefb7570c42be7cc"
+		# USN-9222-1 (DLPX-101533): backport rsync 3.2.8-0ubuntu0.24.04.1 to the
+		# patch-track appliance. Fixes 34 CVEs, including CVE-2026-119741, CVE-2026-53783, CVE-2026-53784
+		# (full list in the Jira ticket).
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"rsync_3.2.8-0ubuntu0.24.04.1_amd64.deb 1e9ad73ae2d3b03274584eb720a4d84892b1ee357e28caa176a8f2d1685f26f4"
+
 	)
 
 	local url="http://artifactory.delphix.com/artifactory/linux-pkg/misc-debs"
