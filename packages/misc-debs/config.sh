@@ -224,6 +224,12 @@ function fetch() {
 		"libgssrpc4t64_1.20.1-6ubuntu2.12_amd64.deb 08a7d6f58f4a31dc5049a37caf394172895224d677611300d781209ecf7d6fdf"
 		"krb5-user_1.20.1-6ubuntu2.12_amd64.deb 60ab4059aa14c7eddd5c5214c55e580c4709cd1bb0bfe6b8efd435625f8ddf7a"
 		"libkrb5support0_1.20.1-6ubuntu2.12_amd64.deb f13093e6ef78a4af392ae67106a329783b2703fa51b5b32d25f7ec335fc15f76"
+		# USN-9222-1 (DLPX-101533): backport rsync 3.2.8-0ubuntu0.24.04.1 to the
+		# patch-track appliance. Fixes 34 CVEs, including CVE-2026-119741, CVE-2026-53783, CVE-2026-53784
+		# (full list in the Jira ticket).
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"rsync_3.2.8-0ubuntu0.24.04.1_amd64.deb 1e9ad73ae2d3b03274584eb720a4d84892b1ee357e28caa176a8f2d1685f26f4"
 
 	)
 
