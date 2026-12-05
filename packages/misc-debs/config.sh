@@ -205,6 +205,11 @@ function fetch() {
 		# which already carries this fix.
 		"openjdk-8-jre-headless_8u514-b01~us1-0ubuntu1~24.04.1_amd64.deb e08fc858980ccd8e051e95a62bdb67698ef17ef4acc6182f0a2bd74af4476efd"
 		"openjdk-8-jdk-headless_8u514-b01~us1-0ubuntu1~24.04.1_amd64.deb 9b6321bda8187d397ff96c63dff2b1c041a11ce77f37dca6daee9245c870a380"
+		# USN-9194-1 (DLPX-101532): backport libxrender 1:0.9.10-1.1ubuntu0.1 to the
+		# patch-track appliance. Fixes CVE-2016-7949, CVE-2016-7950, CVE-2026-88807.
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"libxrender1_1%3a0.9.10-1.1ubuntu0.1_amd64.deb 6dfbda7f30bc5c77515622aed7b24e44e38a3c6a317d981894ab1eaafe55bd39"
 
 	)
 
