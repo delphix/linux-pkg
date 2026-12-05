@@ -230,6 +230,19 @@ function fetch() {
 		"libgssrpc4t64_1.20.1-6ubuntu2.12_amd64.deb 08a7d6f58f4a31dc5049a37caf394172895224d677611300d781209ecf7d6fdf"
 		"krb5-user_1.20.1-6ubuntu2.12_amd64.deb 60ab4059aa14c7eddd5c5214c55e580c4709cd1bb0bfe6b8efd435625f8ddf7a"
 		"libkrb5support0_1.20.1-6ubuntu2.12_amd64.deb f13093e6ef78a4af392ae67106a329783b2703fa51b5b32d25f7ec335fc15f76"
+		# USN-9214-1 (DLPX-101537): backport binutils 2.42-4ubuntu2.11 to the
+		# patch-track appliance. Fixes 19 CVEs, including CVE-2019-1010204, CVE-2022-27943, CVE-2022-48064
+		# (full list in the Jira ticket).
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"binutils-x86-64-linux-gnu_2.42-4ubuntu2.11_amd64.deb 693b6f0278e4627105579535c3ecb6d2594d7b89c25cd2946d499c575a319acb"
+		"libctf-nobfd0_2.42-4ubuntu2.11_amd64.deb 989d5582b6aa676c0294e57f5ce2eb5fec5b015af9c487596ba67227deda49ac"
+		"binutils-common_2.42-4ubuntu2.11_amd64.deb 8f1c43b47462f3afcf2d68fe444ecbe301272aac76139442204f5afd2ca48f54"
+		"libbinutils_2.42-4ubuntu2.11_amd64.deb db89b9cbe748872d98619c7b24adcf5c4ec2ea71f10e4695c2d0ffef7c52412b"
+		"binutils_2.42-4ubuntu2.11_amd64.deb 79ca084c77df63e9b4508ca3d92764231115540c0ca4e288a30f0f203807ead3"
+		"libctf0_2.42-4ubuntu2.11_amd64.deb d2b4a3a616f6e2ab84746c3d4cae97a01155121337a830807594f515fccffc70"
+		"libgprofng0_2.42-4ubuntu2.11_amd64.deb 2c11ce1f8344de57a86e8a351fa74984d53b426486bb14b93420d5aa8ac0e4b0"
+		"libsframe1_2.42-4ubuntu2.11_amd64.deb e0bde78ba820853f76a9a7a8748ba8442f35b7d777a6a37c1bf29cbf203fefc0"
 
 	)
 
