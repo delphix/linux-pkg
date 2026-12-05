@@ -147,6 +147,20 @@ function fetch() {
 		"perl-base_5.38.2-3.2ubuntu0.7_amd64.deb 38045b6be63d521ab389b2fe619f0d22ad0582191605e6108a4c51b452090265"
 		"perl-modules-5.38_5.38.2-3.2ubuntu0.7_all.deb 8d2652aa897458aa2482be38d1d0fb26745e87450ab5b620b33180ab0078190c"
 		"libperl5.38t64_5.38.2-3.2ubuntu0.7_amd64.deb 134f2d9341d97b8a3582df4d646f8da19d505aa75eb42e67cefb7570c42be7cc"
+		# USN-9214-1 (DLPX-101537): backport binutils 2.42-4ubuntu2.11 to the
+		# patch-track appliance. Fixes 19 CVEs, including CVE-2019-1010204, CVE-2022-27943, CVE-2022-48064
+		# (full list in the Jira ticket).
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"binutils-x86-64-linux-gnu_2.42-4ubuntu2.11_amd64.deb 693b6f0278e4627105579535c3ecb6d2594d7b89c25cd2946d499c575a319acb"
+		"libctf-nobfd0_2.42-4ubuntu2.11_amd64.deb 989d5582b6aa676c0294e57f5ce2eb5fec5b015af9c487596ba67227deda49ac"
+		"binutils-common_2.42-4ubuntu2.11_amd64.deb 8f1c43b47462f3afcf2d68fe444ecbe301272aac76139442204f5afd2ca48f54"
+		"libbinutils_2.42-4ubuntu2.11_amd64.deb db89b9cbe748872d98619c7b24adcf5c4ec2ea71f10e4695c2d0ffef7c52412b"
+		"binutils_2.42-4ubuntu2.11_amd64.deb 79ca084c77df63e9b4508ca3d92764231115540c0ca4e288a30f0f203807ead3"
+		"libctf0_2.42-4ubuntu2.11_amd64.deb d2b4a3a616f6e2ab84746c3d4cae97a01155121337a830807594f515fccffc70"
+		"libgprofng0_2.42-4ubuntu2.11_amd64.deb 2c11ce1f8344de57a86e8a351fa74984d53b426486bb14b93420d5aa8ac0e4b0"
+		"libsframe1_2.42-4ubuntu2.11_amd64.deb e0bde78ba820853f76a9a7a8748ba8442f35b7d777a6a37c1bf29cbf203fefc0"
+
 	)
 
 	local url="http://artifactory.delphix.com/artifactory/linux-pkg/misc-debs"
