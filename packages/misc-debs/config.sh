@@ -153,6 +153,12 @@ function fetch() {
 		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
 		# which already carries this fix.
 		"python3-oauthlib_3.2.2-1ubuntu0.1_all.deb a21f8d0e84184f813972216ae8031ae8dcf4e1f2aad9868d431e34eae88fd046"
+		# USN-9196-1 (DLPX-101535): backport expat 2.6.1-2ubuntu0.8 to the
+		# patch-track appliance. Fixes 10 CVEs, including CVE-2026-102633, CVE-2026-113351, CVE-2026-115506
+		# (full list in the Jira ticket).
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"libexpat1_2.6.1-2ubuntu0.8_amd64.deb 2f602b6436fc3364c17cdc185c9108f8a7ed223577966bac300a4dc3a2291417"
 
 	)
 
