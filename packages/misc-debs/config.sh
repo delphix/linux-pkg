@@ -198,6 +198,13 @@ function fetch() {
 		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
 		# which already carries this fix.
 		"rsyslog_8.2312.0-3ubuntu9.6_amd64.deb d5ad5e99d3aea0840e2e28f0838ad3778caae6801eef70c92f3b7553b9a32051"
+		# USN-9181-1 (DLPX-101545): backport openjdk-8 8u514-b01~us1-0ubuntu1~24.04.1 to the
+		# patch-track appliance. Fixes 5 CVEs, including CVE-2026-114939, CVE-2026-114940, CVE-2026-114943
+		# (full list in the Jira ticket).
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"openjdk-8-jre-headless_8u514-b01~us1-0ubuntu1~24.04.1_amd64.deb e08fc858980ccd8e051e95a62bdb67698ef17ef4acc6182f0a2bd74af4476efd"
+		"openjdk-8-jdk-headless_8u514-b01~us1-0ubuntu1~24.04.1_amd64.deb 9b6321bda8187d397ff96c63dff2b1c041a11ce77f37dca6daee9245c870a380"
 
 	)
 
