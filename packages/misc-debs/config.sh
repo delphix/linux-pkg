@@ -243,6 +243,13 @@ function fetch() {
 		"libctf0_2.42-4ubuntu2.11_amd64.deb d2b4a3a616f6e2ab84746c3d4cae97a01155121337a830807594f515fccffc70"
 		"libgprofng0_2.42-4ubuntu2.11_amd64.deb 2c11ce1f8344de57a86e8a351fa74984d53b426486bb14b93420d5aa8ac0e4b0"
 		"libsframe1_2.42-4ubuntu2.11_amd64.deb e0bde78ba820853f76a9a7a8748ba8442f35b7d777a6a37c1bf29cbf203fefc0"
+		# USN-9187-1 (DLPX-101543): backport libssh 0.10.6-2ubuntu0.6 to the
+		# patch-track appliance. Fixes 5 CVEs, including CVE-2026-59843, CVE-2026-59846, CVE-2026-59847
+		# (full list in the Jira ticket).
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"libssh-4_0.10.6-2ubuntu0.6_amd64.deb f9b019abe7ccae2d618108305f2f14eec8e52377623cbee1bcb11494a93156e2"
+		"libssh-gcrypt-4_0.10.6-2ubuntu0.6_amd64.deb f998ccd748fa6e5a5c22304f33802c095e81c66bc5a7560b07c9046fe9770168"
 
 	)
 
