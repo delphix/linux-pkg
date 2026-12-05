@@ -147,6 +147,18 @@ function fetch() {
 		"perl-base_5.38.2-3.2ubuntu0.7_amd64.deb 38045b6be63d521ab389b2fe619f0d22ad0582191605e6108a4c51b452090265"
 		"perl-modules-5.38_5.38.2-3.2ubuntu0.7_all.deb 8d2652aa897458aa2482be38d1d0fb26745e87450ab5b620b33180ab0078190c"
 		"libperl5.38t64_5.38.2-3.2ubuntu0.7_amd64.deb 134f2d9341d97b8a3582df4d646f8da19d505aa75eb42e67cefb7570c42be7cc"
+		# USN-9200-1 (DLPX-101540): backport elfutils 0.190-1.1ubuntu0.2 to the
+		# patch-track appliance. Fixes CVE-2025-1352, CVE-2025-1376.
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"libelf1t64_0.190-1.1ubuntu0.2_amd64.deb 5c801e4dcaa377b8d122f55551d9a1b846c75f126608ab053636c1472b44a008"
+		"libdebuginfod-common_0.190-1.1ubuntu0.2_all.deb 76ad09cbbf43b8d99455f61317025292aac814cd04fe1bf492773423ea504454"
+		"libasm1t64_0.190-1.1ubuntu0.2_amd64.deb ee22b6ca6b221ec5e83211f56c5193bce27d6d226316823a63ed54ae7804de1d"
+		"elfutils_0.190-1.1ubuntu0.2_amd64.deb b46deb96aaeb57bcc859eacb0c4d6f296aa2f051f15aabda04e3e95766788471"
+		"libdebuginfod1t64_0.190-1.1ubuntu0.2_amd64.deb 8425f730ac53f15b75885a81ad8c9cee75585bcac18c5b5bc955315a87ca3fd4"
+		"libdw1t64_0.190-1.1ubuntu0.2_amd64.deb c800c13afd056e8338c0cc56f8b74fd48174d75758fb7c1bb97046b4fd9f3cdb"
+		"libelf-dev_0.190-1.1ubuntu0.2_amd64.deb fddd7d143ef90c8d146019828d328936f253f363cb0671f5ea0dccd90fb05c11"
+
 	)
 
 	local url="http://artifactory.delphix.com/artifactory/linux-pkg/misc-debs"
