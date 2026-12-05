@@ -181,6 +181,12 @@ function fetch() {
 		"libdebuginfod1t64_0.190-1.1ubuntu0.2_amd64.deb 8425f730ac53f15b75885a81ad8c9cee75585bcac18c5b5bc955315a87ca3fd4"
 		"libdw1t64_0.190-1.1ubuntu0.2_amd64.deb c800c13afd056e8338c0cc56f8b74fd48174d75758fb7c1bb97046b4fd9f3cdb"
 		"libelf-dev_0.190-1.1ubuntu0.2_amd64.deb fddd7d143ef90c8d146019828d328936f253f363cb0671f5ea0dccd90fb05c11"
+		# USN-9213-1 (DLPX-101541): backport libxi 2:1.8.1-1ubuntu0.1 to the
+		# patch-track appliance. Fixes 4 CVEs, including CVE-2026-109089, CVE-2026-109090, CVE-2026-93542
+		# (full list in the Jira ticket).
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"libxi6_2%3a1.8.1-1ubuntu0.1_amd64.deb 6838f80980571efd51abd1a7b0f84c5d466c7a57b32bc98dd4b1801b2c358173"
 
 	)
 
