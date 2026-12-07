@@ -187,6 +187,12 @@ function fetch() {
 		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
 		# which already carries this fix.
 		"libxi6_2%3a1.8.1-1ubuntu0.1_amd64.deb 6838f80980571efd51abd1a7b0f84c5d466c7a57b32bc98dd4b1801b2c358173"
+		# USN-9203-1 (DLPX-101542): backport libpcap 1.10.4-4.1ubuntu3.2 to the
+		# patch-track appliance. Fixes 7 CVEs, including CVE-2025-11961, CVE-2026-18238, CVE-2026-18313
+		# (full list in the Jira ticket).
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"libpcap0.8t64_1.10.4-4.1ubuntu3.2_amd64.deb c32a0c195100875512e643494f413048e38bbc621b22ca66a0339443ee22fe8c"
 
 	)
 
