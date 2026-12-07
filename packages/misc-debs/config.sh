@@ -165,6 +165,11 @@ function fetch() {
 		# which already carries this fix.
 		"nginx_1.24.0-2ubuntu7.21_amd64.deb c125a2ad6bfd25b6fdf92e3534a3facbf35180e05a054dcb84f68b63fc38227e"
 		"nginx-common_1.24.0-2ubuntu7.21_all.deb 4176112bca331776560304ced6f6e6ca36fee2818a834d6ccdf79c6c58ed5e28"
+		# USN-9205-1 (DLPX-101538): backport tiff 4.5.1+git230720-4ubuntu2.7 to the
+		# patch-track appliance. Fixes CVE-2026-12912, CVE-2026-4775.
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"libtiff6_4.5.1+git230720-4ubuntu2.7_amd64.deb dfe7b0f947c08295b57fb8115dac4a322ae738b9680fa522eacb216399ef0ade"
 
 	)
 
