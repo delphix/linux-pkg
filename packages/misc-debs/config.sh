@@ -159,6 +159,12 @@ function fetch() {
 		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
 		# which already carries this fix.
 		"libexpat1_2.6.1-2ubuntu0.8_amd64.deb 2f602b6436fc3364c17cdc185c9108f8a7ed223577966bac300a4dc3a2291417"
+		# USN-9182-1 (DLPX-101539): backport nginx 1.24.0-2ubuntu7.21 to the
+		# patch-track appliance. Fixes CVE-2026-118899, CVE-2026-123640, CVE-2026-125283.
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"nginx_1.24.0-2ubuntu7.21_amd64.deb c125a2ad6bfd25b6fdf92e3534a3facbf35180e05a054dcb84f68b63fc38227e"
+		"nginx-common_1.24.0-2ubuntu7.21_all.deb 4176112bca331776560304ced6f6e6ca36fee2818a834d6ccdf79c6c58ed5e28"
 
 	)
 
