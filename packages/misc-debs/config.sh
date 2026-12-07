@@ -193,6 +193,11 @@ function fetch() {
 		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
 		# which already carries this fix.
 		"libpcap0.8t64_1.10.4-4.1ubuntu3.2_amd64.deb c32a0c195100875512e643494f413048e38bbc621b22ca66a0339443ee22fe8c"
+		# USN-9217-1 (DLPX-101544): backport rsyslog 8.2312.0-3ubuntu9.6 to the
+		# patch-track appliance. Fixes CVE-2026-129833, CVE-2026-129837.
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"rsyslog_8.2312.0-3ubuntu9.6_amd64.deb d5ad5e99d3aea0840e2e28f0838ad3778caae6801eef70c92f3b7553b9a32051"
 
 	)
 
