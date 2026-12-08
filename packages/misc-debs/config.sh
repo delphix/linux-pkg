@@ -230,6 +230,13 @@ function fetch() {
 		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
 		# which already carries this fix.
 		"rsync_3.2.8-0ubuntu0.24.04.1_amd64.deb 1e9ad73ae2d3b03274584eb720a4d84892b1ee357e28caa176a8f2d1685f26f4"
+		# USN-9187-1 (DLPX-101543): backport libssh 0.10.6-2ubuntu0.6 to the
+		# patch-track appliance. Fixes 5 CVEs, including CVE-2026-59843, CVE-2026-59846, CVE-2026-59847
+		# (full list in the Jira ticket).
+		# Fetched from the Delphix develop apt mirror (noble-updates/noble-security),
+		# which already carries this fix.
+		"libssh-4_0.10.6-2ubuntu0.6_amd64.deb f9b019abe7ccae2d618108305f2f14eec8e52377623cbee1bcb11494a93156e2"
+		"libssh-gcrypt-4_0.10.6-2ubuntu0.6_amd64.deb f998ccd748fa6e5a5c22304f33802c095e81c66bc5a7560b07c9046fe9770168"
 
 	)
 
