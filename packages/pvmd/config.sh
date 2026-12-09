@@ -20,36 +20,44 @@ source "$PWD/lib/common.sh"
 
 DEFAULT_PACKAGE_GIT_URL="https://github.com/delphix/password_vault_manager.git"
 #
-# :pvmd:buildDeb builds pvmd's Docker image, starts it to check that it works,
-# and saves it into the package, so the build needs the host's docker daemon.
+# The package is made from pvmd's image as the pvmd-image job pushed it (built,
+# tested and checked there), so nothing is compiled here. The build pulls and
+# saves the image, so it needs the host's docker daemon.
 #
 PACKAGE_NEEDS_DOCKER="true"
-MEND_SCAN_APPLICABLE="true"
 #
 # The package ships the image's own CycloneDX SBOM; the deep scan picks it up,
 # so the engine SBOM lists what is inside the image.
 #
 SBOM_DEEP_SCAN="true"
 
+#
+# The packaging lives in the repo's pvmd/ folder, so this is
+# install_build_deps_from_control_file pointed at pvmd/debian/control.
+#
 function prepare() {
-	logmust read_list "$WORKDIR/repo/packaging/build-dependencies"
-	logmust install_pkgs "${_RET_LIST[@]}"
+	logmust pushd "$WORKDIR/repo/pvmd"
+	logmust sudo env DEBIAN_FRONTEND=noninteractive mk-build-deps --install \
+		--tool='apt-get -o Debug::pkgProblemResolver=yes --no-install-recommends --yes' \
+		debian/control
+	logmust popd
 }
 
 function build() {
-	export JAVA_HOME
-	JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64/"
+	local version
 
-	logmust cd "$WORKDIR/repo"
+	logmust cd "$WORKDIR/repo/pvmd"
 
 	#
-	# Only pvmd's tests run here. The library's tests need vault secrets
-	# that a linux-pkg build does not have.
+	# The package version is pvmd's version plus this build's revision. The
+	# image is the newest one pushed from the branch being built.
 	#
-	logmust ./gradlew --no-daemon --stacktrace \
-		"-PdebRevision=$PACKAGE_REVISION" \
-		:pvmd:test :pvmd:testJava21 :pvmd:testPackagingScripts \
-		:pvmd:shellcheckPackaging :pvmd:buildDeb :pvmd:checkDeb
+	PACKAGE_VERSION="$(sed -n 's/^version=//p' ../gradle.properties)"
+	export PVMD_IMAGE="docker-dev.delphix.com/delphix-pvmd:latest-${PACKAGE_GIT_BRANCH//\//-}"
+	logmust set_changelog delphix-pvmd
+	logmust dpkg-buildpackage -b -us -uc
 
-	logmust cp -v pvmd/build/distributions/delphix-pvmd_*.deb "$WORKDIR/artifacts/"
+	version="$(dpkg-parsechangelog -S Version)"
+	logmust bash packaging/test/check-deb.sh "../delphix-pvmd_${version}_amd64.deb" "$version"
+	logmust mv "../delphix-pvmd_${version}_amd64.deb" "$WORKDIR/artifacts/"
 }
