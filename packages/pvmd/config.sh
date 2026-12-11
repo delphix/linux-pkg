@@ -20,6 +20,13 @@ source "$PWD/lib/common.sh"
 
 DEFAULT_PACKAGE_GIT_URL="https://github.com/delphix/password_vault_manager.git"
 #
+# password_vault_manager has one branch and no release branches, so every
+# engine build, a release one too, takes develop. There is no config.sh tier
+# for the branch, so this sets the package's environment variable; -b still
+# overrides it, as a custom or orchestrator build of another branch does.
+#
+PVMD_GIT_BRANCH="${PVMD_GIT_BRANCH:-develop}"
+#
 # The package is made from pvmd's image as the pvmd-image job pushed it (built,
 # tested and checked there), so nothing is compiled here. The build pulls and
 # saves the image, so it needs the host's docker daemon.
