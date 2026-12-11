@@ -26,6 +26,7 @@ misc-debs
 nfs-utils
 performance-diagnostics
 ptools
+pvmd
 python-rtslib-fb
 savedump
 sdb
