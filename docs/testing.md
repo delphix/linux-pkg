@@ -264,6 +264,9 @@ global one: `-b`/`${PREFIX}_GIT_BRANCH` falls straight through to the repo-wide
 `DEFAULT_GIT_BRANCH`, and `-r`/`${PREFIX}_REVISION` to
 `DEFAULT_REVISION`, if neither override is set — there is no `DEFAULT_PACKAGE_GIT_BRANCH` or
 `DEFAULT_PACKAGE_REVISION` anywhere in this repo, so setting one in a `config.sh` has no effect.
+One package works around this: `packages/pvmd/config.sh` sets `PVMD_GIT_BRANCH` to `develop` when
+it is unset, because password_vault_manager has no release branches. A release build of `pvmd`
+therefore still takes `develop`, and `-b` still overrides it.
 
 The command-line flags and the per-package environment variable are two separate entry points
 into this same function's resolution, at two different priority tiers. **CI itself — via `git
