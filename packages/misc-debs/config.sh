@@ -54,6 +54,12 @@ function fetch() {
 		# Source: https://s3.amazonaws.com/mountpoint-s3-release/latest/x86_64/mount-s3.deb
 		# Required by HM-5952 (Hyperscale Snowflake connector S3 staging mounts). DLPXECO-13872.
 		"mount-s3_1.22.3_amd64.deb 259a793b1233258b35ce5ce902df177393542fd76dd2a606f07e800e28591df6"
+
+		# USN-9881-1 (DLPX-102151): backport talloc 2.4.2-1ubuntu0.1 to the
+		# release-track appliance. Fixes CVE-2026-151236. Fetched from the
+		# Ubuntu noble-security/noble-updates pocket, which is the archive the
+		# Delphix mirror was relaying when the develop snapshot absorbed the fix.
+		"libtalloc2_2.4.2-1ubuntu0.1_amd64.deb 44364f1bdecfda3ed25fcb2ccf9187f90e30459df19801d4c0b2231df5a0cf83"
 	)
 
 	local url="http://artifactory.delphix.com/artifactory/linux-pkg/misc-debs"
