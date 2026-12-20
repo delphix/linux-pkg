@@ -77,6 +77,13 @@ function fetch() {
 		# Ubuntu noble-security/noble-updates pocket, which is the archive the
 		# Delphix mirror was relaying when the develop snapshot absorbed the fix.
 		"libtalloc2_2.4.2-1ubuntu0.1_amd64.deb 44364f1bdecfda3ed25fcb2ccf9187f90e30459df19801d4c0b2231df5a0cf83"
+		# USN-9867-1 (DLPX-102149): backport shadow (login, passwd) to
+		# 1:4.13+dfsg1-4ubuntu3.4 on the release-track appliance. Fixes
+		# CVE-2026-150246. Fetched from the Ubuntu noble-security/noble-updates
+		# pocket, which is the archive the Delphix mirror was relaying when the
+		# develop snapshot absorbed the fix.
+		"login_1:4.13+dfsg1-4ubuntu3.4_amd64.deb 6b746d6b5a1181d3b966edcaa7c7fa7cdeda5049153ba6f41cfeedae973616b0"
+		"passwd_1:4.13+dfsg1-4ubuntu3.4_amd64.deb 58a25490f051a4e0d40407d908d619c60c0dfecf23fa6bc1fb8af3c93227a892"
 	)
 
 	local url="http://artifactory.delphix.com/artifactory/linux-pkg/misc-debs"
