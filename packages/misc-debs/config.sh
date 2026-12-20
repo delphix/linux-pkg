@@ -54,6 +54,15 @@ function fetch() {
 		# Source: https://s3.amazonaws.com/mountpoint-s3-release/latest/x86_64/mount-s3.deb
 		# Required by HM-5952 (Hyperscale Snowflake connector S3 staging mounts). DLPXECO-13872.
 		"mount-s3_1.22.3_amd64.deb 259a793b1233258b35ce5ce902df177393542fd76dd2a606f07e800e28591df6"
+
+		# USN-9846-1 (DLPX-102143): backport vim (vim, vim-common, vim-runtime)
+		# to 2:9.1.0016-1ubuntu7.22 on the release-track appliance. Fixes
+		# CVE-2026-151185. Fetched from the Ubuntu noble-security/noble-updates
+		# pocket, which is the archive the Delphix mirror was relaying when the
+		# develop snapshot absorbed the fix.
+		"vim_2:9.1.0016-1ubuntu7.22_amd64.deb cbe554d6293170d56c86a6d7a15ea9beb433447f6a23188faef38a58428461f9"
+		"vim-common_2:9.1.0016-1ubuntu7.22_all.deb cc74833b09cc4e479b6f995069c5a6cca4d169afacdc84ad1203b1c833c6164a"
+		"vim-runtime_2:9.1.0016-1ubuntu7.22_all.deb a3aeaa7e1745164a6d536bb5e70c86ef6a96dc7a8d1ce6ff79a76700e15cb825"
 	)
 
 	local url="http://artifactory.delphix.com/artifactory/linux-pkg/misc-debs"
