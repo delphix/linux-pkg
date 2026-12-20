@@ -54,6 +54,14 @@ function fetch() {
 		# Source: https://s3.amazonaws.com/mountpoint-s3-release/latest/x86_64/mount-s3.deb
 		# Required by HM-5952 (Hyperscale Snowflake connector S3 staging mounts). DLPXECO-13872.
 		"mount-s3_1.22.3_amd64.deb 259a793b1233258b35ce5ce902df177393542fd76dd2a606f07e800e28591df6"
+
+		# USN-9867-1 (DLPX-102149): backport shadow (login, passwd) to
+		# 1:4.13+dfsg1-4ubuntu3.4 on the release-track appliance. Fixes
+		# CVE-2026-150246. Fetched from the Ubuntu noble-security/noble-updates
+		# pocket, which is the archive the Delphix mirror was relaying when the
+		# develop snapshot absorbed the fix.
+		"login_1:4.13+dfsg1-4ubuntu3.4_amd64.deb 6b746d6b5a1181d3b966edcaa7c7fa7cdeda5049153ba6f41cfeedae973616b0"
+		"passwd_1:4.13+dfsg1-4ubuntu3.4_amd64.deb 58a25490f051a4e0d40407d908d619c60c0dfecf23fa6bc1fb8af3c93227a892"
 	)
 
 	local url="http://artifactory.delphix.com/artifactory/linux-pkg/misc-debs"
