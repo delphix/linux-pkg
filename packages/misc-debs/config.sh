@@ -54,6 +54,16 @@ function fetch() {
 		# Source: https://s3.amazonaws.com/mountpoint-s3-release/latest/x86_64/mount-s3.deb
 		# Required by HM-5952 (Hyperscale Snowflake connector S3 staging mounts). DLPXECO-13872.
 		"mount-s3_1.22.3_amd64.deb 259a793b1233258b35ce5ce902df177393542fd76dd2a606f07e800e28591df6"
+
+		# perl / perl-base / perl-modules-5.38 / libperl5.38t64 5.38.2-3.2ubuntu0.9 —
+		# Ubuntu Security Notification for Perl Vulnerabilities (USN-9806-1), including
+		# CVE-2026-148636 (resource exhaustion in CPAN::Meta::YAML). Backported to the
+		# release-track appliance, which was still on 5.38.2-3.2ubuntu0.7.
+		# DLPX-102112, DLPX-102114.
+		"perl_5.38.2-3.2ubuntu0.9_amd64.deb fac87010cabe4c2967fccc6498d49296407fde7a18ac5399696ee34f9f3d6fa4"
+		"perl-base_5.38.2-3.2ubuntu0.9_amd64.deb ce5c683479917ff4b70b0b2f772820a80cbe4ac6860a84091d05a4cf5921eba7"
+		"perl-modules-5.38_5.38.2-3.2ubuntu0.9_all.deb 7792f163446341a1769213b28bcc5208957fe9cba6989f7e701efe995f419a1e"
+		"libperl5.38t64_5.38.2-3.2ubuntu0.9_amd64.deb 623cf9f96b1d1fe97462933f8cf5b09cf3a96f2f96615408fb96f047c4c497c3"
 	)
 
 	local url="http://artifactory.delphix.com/artifactory/linux-pkg/misc-debs"
