@@ -64,6 +64,14 @@ function fetch() {
 		"perl-base_5.38.2-3.2ubuntu0.9_amd64.deb ce5c683479917ff4b70b0b2f772820a80cbe4ac6860a84091d05a4cf5921eba7"
 		"perl-modules-5.38_5.38.2-3.2ubuntu0.9_all.deb 7792f163446341a1769213b28bcc5208957fe9cba6989f7e701efe995f419a1e"
 		"libperl5.38t64_5.38.2-3.2ubuntu0.9_amd64.deb 623cf9f96b1d1fe97462933f8cf5b09cf3a96f2f96615408fb96f047c4c497c3"
+		# USN-9846-1 (DLPX-102143): backport vim (vim, vim-common, vim-runtime)
+		# to 2:9.1.0016-1ubuntu7.22 on the release-track appliance. Fixes
+		# CVE-2026-151185. Fetched from the Ubuntu noble-security/noble-updates
+		# pocket, which is the archive the Delphix mirror was relaying when the
+		# develop snapshot absorbed the fix.
+		"vim_2:9.1.0016-1ubuntu7.22_amd64.deb cbe554d6293170d56c86a6d7a15ea9beb433447f6a23188faef38a58428461f9"
+		"vim-common_2:9.1.0016-1ubuntu7.22_all.deb cc74833b09cc4e479b6f995069c5a6cca4d169afacdc84ad1203b1c833c6164a"
+		"vim-runtime_2:9.1.0016-1ubuntu7.22_all.deb a3aeaa7e1745164a6d536bb5e70c86ef6a96dc7a8d1ce6ff79a76700e15cb825"
 	)
 
 	local url="http://artifactory.delphix.com/artifactory/linux-pkg/misc-debs"
