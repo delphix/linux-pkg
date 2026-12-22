@@ -84,6 +84,21 @@ function fetch() {
 		# develop snapshot absorbed the fix.
 		"login_1:4.13+dfsg1-4ubuntu3.4_amd64.deb 6b746d6b5a1181d3b966edcaa7c7fa7cdeda5049153ba6f41cfeedae973616b0"
 		"passwd_1:4.13+dfsg1-4ubuntu3.4_amd64.deb 58a25490f051a4e0d40407d908d619c60c0dfecf23fa6bc1fb8af3c93227a892"
+
+		# libpython3.12t64 / libpython3.12-stdlib / python3.12-minimal / python3.12 /
+		# libpython3.12-minimal 3.12.3-1ubuntu0.19 — Ubuntu Security Notification for
+		# Python Vulnerabilities (USN-9851-1), bundling CVE-2026-0864, CVE-2026-103995,
+		# CVE-2026-114583, CVE-2026-115559, CVE-2026-115791, CVE-2026-116566,
+		# CVE-2026-12345, CVE-2026-124249, CVE-2026-147483, CVE-2026-15310,
+		# CVE-2026-15806, CVE-2026-16052, CVE-2026-17084, CVE-2026-18503,
+		# CVE-2026-19552, CVE-2026-19672, CVE-2026-6879, CVE-2026-87910. Backported to
+		# the release-track appliance, which was still on 3.12.3-1ubuntu0.18.
+		# DLPX-102122.
+		"libpython3.12-minimal_3.12.3-1ubuntu0.19_amd64.deb f2dbc60ff8cbc3a6b956c0b2f5c43cc5138294e3859ad435dd926bb2064b0a2f"
+		"libpython3.12-stdlib_3.12.3-1ubuntu0.19_amd64.deb 0c5aba8692e8c0367f0a9fa3ac47715771f078e6c82e4da1e8813fa4968958f4"
+		"libpython3.12t64_3.12.3-1ubuntu0.19_amd64.deb 263cf5743856004df02a9e1ee8ccd3f71678cb686e819017c3d0058b60bbebd8"
+		"python3.12_3.12.3-1ubuntu0.19_amd64.deb c24a9c2ad1185acaaec0850920d8c99c15180bda1d61c7f70144c3533060e5a4"
+		"python3.12-minimal_3.12.3-1ubuntu0.19_amd64.deb 88a2a37ce8d1d0bbf3a55728ece8c93b79542b9cbcac267a5431d766075498cd"
 	)
 
 	local url="http://artifactory.delphix.com/artifactory/linux-pkg/misc-debs"
