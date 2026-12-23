@@ -37,14 +37,11 @@ function fetch() {
 }
 ```
 
-## Making a connector change and bumping the version
+## Making a connector change
 
 1. Make your change under `appliance/server/connector` or
    `appliance/host/windows` in `dlpx-app-gate`.
-2. Bump `project.ext.connectorDebVersion` in
-   `appliance/host/windows/build.gradle` — this is the deb packaging version,
-   independent of `connectorVersion` (bumped once per release).
-3. Merge your `dlpx-app-gate` PR to `develop`.
+2. Merge your `dlpx-app-gate` PR to `develop`.
 
 ## Testing before merging to develop
 
