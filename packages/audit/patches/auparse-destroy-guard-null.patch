@@ -1,0 +1,25 @@
+Description: Guard against a NULL pointer in auparse_destroy
+ auditd only creates its auparse state when log_format is ENRICHED, but
+ shutdown_events() always calls auparse_destroy_ext(au, AUPARSE_DESTROY_ALL).
+ With log_format = RAW, auparse_destroy() is called with NULL and auditd
+ crashes with SIGSEGV every time it is stopped. Return early when the pointer
+ is NULL.
+Author: Steve Grubb <ausearch.1@gmail.com>
+Origin: upstream, https://github.com/linux-audit/audit-userspace/commit/7ab38755ec030008db1f2ab4f8655d0372da3a66
+Bug: https://github.com/linux-audit/audit-userspace/issues/527
+Forwarded: not-needed
+Applied-Upstream: 4.2
+Last-Update: 2026-12-24
+---
+--- a/auparse/auparse.c
++++ b/auparse/auparse.c
+@@ -1041,6 +1041,9 @@ static void auparse_destroy_common(auparse_state_t *au)
+ 
+ void auparse_destroy(auparse_state_t *au)
+ {
++	if (au == NULL)
++		return;
++
+ 	_aulookup_destroy_uid_list(au);
+ 	aulookup_destroy_gid_list(au);
+ 
