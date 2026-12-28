@@ -6,6 +6,7 @@ bcc
 challenge-response
 cloud-init
 crypt-blowfish
+cyclonedx-cli
 delphix-go
 delphix-platform
 delphix-rust
@@ -26,6 +27,7 @@ ptools
 python-rtslib-fb
 savedump
 sdb
+syft
 targetcli-fb
 virtualization
 windows-connector

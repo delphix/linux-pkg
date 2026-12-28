@@ -36,6 +36,20 @@ export JENKINS_OPS_DIR="${JENKINS_OPS_DIR:-jenkins-ops}"
 #
 export UBUNTU_DISTRIBUTION="${UBUNTU_DISTRIBUTION:-resolute}"
 
+#
+# Whether generate_sbom() post-processes each CycloneDX SBOM before it is
+# validated and published (see sanitize_sbom() and resources/sanitize-sbom.jq).
+#
+# Set to "false" to publish the raw Syft output instead, which keeps
+# syft:metadata:virtualPath and so records where inside the package each
+# component was found. That is of no use to a customer, but is how we determine
+# where an unexpected component came from.
+#
+# Only the exact string "false" disables it, so that a typo leaves us with a
+# publishable document rather than one recording our internal paths.
+#
+export CYCLONEDX_FILTERING="${CYCLONEDX_FILTERING:-true}"
+
 source "$(dirname "${BASH_SOURCE[0]}")/container.sh"
 
 #
@@ -425,10 +439,15 @@ function load_package_config() {
 #   2. Package-specific environment variables {PACKAGE_PREFIX}_{SUFFIX}.
 #      PACKAGE_PREFIX is the package's name in CAPS with '-' replaced by '_'.
 #      E.g. CLOUD_INIT_GIT_URL sets PACKAGE_GIT_URL for package cloud-init.
-#   3. DEFAULT_PACKAGE_{SUFFIX} variables defined in package's config.sh.
-#   4. Global defaults for all packages, DEFAULT_{SUFFIX}.
+#   3. DEFAULT_PACKAGE_{SUFFIX} variable defined in package's config.sh.
+#      Only GIT_URL has this tier (DEFAULT_PACKAGE_GIT_URL); GIT_BRANCH and
+#      REVISION fall straight from tier 2 to tier 4 below.
+#   4. Global defaults for all packages, DEFAULT_{SUFFIX} (none for GIT_URL).
 #
 # This function should be called after loading a package's config.sh.
+#
+# A change to this precedence, or to buildpkg.sh's -g/-b/-r flags, needs
+# docs/testing.md updated.
 #
 function get_package_config_from_env() {
 	local var
@@ -617,6 +636,66 @@ function install_shfmt() {
 		logmust sudo chmod +x /usr/local/bin/shfmt
 	fi
 	echo "shfmt version $(shfmt -version) is installed."
+}
+
+#
+# Install the tooling generate_sbom() needs. That is a default hook, shared
+# unmodified by every package that sets SBOM_DEEP_SCAN, so the tools it runs
+# belong with the rest of the generic build tooling installed here rather than
+# being declared as a dependency by each of those packages individually.
+#
+# Unlike everything else installed from setup.sh these are Delphix-built
+# packages with no apt source, so they are fetched from the same S3 location
+# fetch_dependencies() pulls a package's dependencies from, then installed by
+# path. apt rather than dpkg, because delphix-cyclonedx-cli has real
+# dependencies (libicu and the usual shared libraries) that dpkg will not
+# resolve.
+#
+# Best-effort by design: this runs before *every* package build, including the
+# builds of syft and cyclonedx-cli themselves, and on a branch where neither
+# has been published yet there is nothing to fetch. Failing hard would break
+# every build on such a branch rather than just SBOM generation, so a missing
+# artifact warns and moves on; generate_sbom() checks for the tools itself and
+# fails loudly, for the only builds that actually need them.
+#
+function install_sbom_tools() {
+	local pkg s3url tmpdir
+	local debs=()
+
+	tmpdir="$(mktemp -d)" || die "Failed to create a temporary directory"
+
+	for pkg in syft cyclonedx-cli; do
+		#
+		# Run in a command substitution so that a failure to resolve
+		# the URL (get_package_dependency_s3_url dies when a package
+		# has no published artifacts) leaves $s3url empty here instead
+		# of aborting setup.
+		#
+		s3url="$(
+			get_package_dependency_s3_url "$pkg" >/dev/null 2>&1
+			echo "$_RET"
+		)"
+		if [[ -z "$s3url" ]]; then
+			echo "WARNING: no published artifacts found for '$pkg';" \
+				"skipping the SBOM tooling install. Builds of" \
+				"packages that set SBOM_DEEP_SCAN will fail until" \
+				"'$pkg' has been built for this branch."
+			logmust rm -rf "$tmpdir"
+			return 0
+		fi
+
+		[[ "$s3url" != */ ]] && s3url="$s3url/"
+		logmust mkdir -p "$tmpdir/$pkg"
+		logmust aws s3 cp --only-show-errors --recursive \
+			"$s3url" "$tmpdir/$pkg/"
+	done
+
+	debs=("$tmpdir"/*/*.deb)
+	[[ -e "${debs[0]}" ]] ||
+		die "No .deb found in the fetched syft/cyclonedx-cli artifacts"
+
+	logmust install_pkgs "${debs[@]}"
+	logmust rm -rf "$tmpdir"
 }
 
 #
@@ -1458,6 +1537,290 @@ function store_build_info() {
 	if [[ -f "$TOP/PACKAGE_MIRROR_URL_SECONDARY" ]]; then
 		logmust cp "$TOP/PACKAGE_MIRROR_URL_SECONDARY" "$WORKDIR/artifacts/"
 	fi
+}
+
+#
+# Generate a CycloneDX SBOM for each of this package's built
+# .deb(s) by running Syft against it. Only packages that bundle
+# third-party composition (jars, npm, wheels, Rust crates, ...) opt in
+# via SBOM_DEEP_SCAN="true" in their config.sh -- everything else is
+# left as a flat pkg:deb component by appliance-build's base chroot
+# scan, so a deb scan here would add nothing. Each <deb-filename>.cdx.json
+# is dropped in $WORKDIR/artifacts/ alongside the .deb it describes --
+# a strict 1:1 mapping, no merging across a package's .deb(s) -- where
+# it's picked up by the same S3 sync as every other build artifact, no
+# separate upload path needed.
+#
+#
+# Rewrite a Syft-generated CycloneDX document in place, dropping what should
+# not be published and collapsing Syft's per-location duplicates. See
+# resources/sanitize-sbom.jq for what is removed and why.
+#
+# Skipped entirely when CYCLONEDX_FILTERING is "false", which leaves the raw
+# Syft output -- including syft:metadata:virtualPath, the only field that
+# records where inside the package a component was found. That is of no use to
+# a customer but is how we work out where an unexpected component came from,
+# so it stays available on demand.
+#
+function sanitize_sbom() {
+	local sbom_file="$1"
+	local tmp
+
+	check_env TOP
+	[[ -f "$sbom_file" ]] || die "sanitize_sbom: '$sbom_file' does not exist."
+
+	tmp="$(logmust mktemp)"
+
+	#
+	# jq cannot edit a file in place, so write to a temporary file and
+	# move it over only once jq has succeeded. Redirecting straight back
+	# into the input would truncate it before jq had read it.
+	#
+	logmust jq -f "$TOP/resources/sanitize-sbom.jq" "$sbom_file" >"$tmp"
+	logmust mv "$tmp" "$sbom_file"
+}
+
+#
+# Registry Syft asks for the license of each npm package it lists from a lock
+# file. A lock file records only names and versions, and every Delphix npm
+# build already resolves through this registry, so it can answer for internal
+# @delphix packages as well as public ones.
+#
+SBOM_NPM_REGISTRY="${SBOM_NPM_REGISTRY:-https://artifactory.delphix.com/artifactory/api/npm/dlpx-npm/}"
+
+#
+# Replace every npm lock file shipped in an extracted .deb payload with a
+# CycloneDX document of that project's runtime dependencies, for the main scan
+# in generate_sbom() to pick up through Syft's sbom-cataloger.
+#
+# A package whose browser UI is shipped as minified bundles can ship the UI
+# project's package.json and lock file alongside it, so that what went into
+# those bundles is still on record. Syft reads a lock file directly, but it
+# can only tell runtime from development dependencies by reading the
+# package.json next to it, and Syft 1.46 does so only when that lock file is at
+# the root of the scan. Anywhere deeper it lists every entry, so a UI's whole
+# build toolchain (compilers, bundlers, test runners) is reported as shipped
+# code: 1,847 components rather than 445 for one project in dlpx-app-gate.
+# Scanning each lock file's directory on its own puts it at the root.
+#
+# Lock files under node_modules belong to installed packages, which the main
+# scan already lists from their own package.json, so they are left alone.
+#
+function catalog_npm_lockfiles() {
+	local root="$1"
+	local dirs=() dir lock pids=() i
+
+	while IFS= read -r -d '' lock; do
+		dir="$(dirname "$lock")"
+		[[ -f "$dir/package.json" ]] || continue
+		[[ " ${dirs[*]} " == *" $dir "* ]] || dirs+=("$dir")
+	done < <(find "$root" -path '*/node_modules' -prune -o \
+		\( -name yarn.lock -o -name package-lock.json -o \
+		-name npm-shrinkwrap.json -o -name pnpm-lock.yaml \) \
+		-type f -print0)
+
+	[[ ${#dirs[@]} -eq 0 ]] && return 0
+
+	#
+	# Each scan looks up the license of every package with one request at
+	# a time, which takes minutes for a large UI project, so the projects
+	# are scanned in parallel.
+	#
+	for dir in "${dirs[@]}"; do
+		echo "Cataloging npm runtime dependencies of ${dir#"$root"}"
+		SYFT_FILE_METADATA_SELECTION=none \
+			SYFT_JAVASCRIPT_INCLUDE_DEV_DEPENDENCIES=false \
+			SYFT_JAVASCRIPT_SEARCH_REMOTE_LICENSES=true \
+			SYFT_JAVASCRIPT_NPM_BASE_URL="$SBOM_NPM_REGISTRY" \
+			syft scan "dir:$dir" -q \
+			--override-default-catalogers javascript-lock-cataloger \
+			-o "cyclonedx-json@1.6=$dir.npm.cdx.json" &
+		pids+=($!)
+	done
+	for i in "${!pids[@]}"; do
+		wait "${pids[$i]}" ||
+			die "Failed to catalog the npm lock file in '${dirs[$i]}'."
+	done
+
+	#
+	# The lock files and package.json go, so that the main scan neither
+	# lists every entry again nor reports the project itself as a package.
+	#
+	for dir in "${dirs[@]}"; do
+		logmust rm -f "$dir"/{package.json,yarn.lock,package-lock.json,npm-shrinkwrap.json,pnpm-lock.yaml}
+		logmust mv "$dir.npm.cdx.json" "$dir/npm-runtime.cdx.json"
+	done
+}
+
+#
+# Copy the hashes recorded in the CycloneDX documents a package ships (e.g.
+# zfs's Rust crate SBOMs) onto the matching components, by purl, of the SBOM
+# Syft generated from that package. Syft reads those documents but drops their
+# hashes, and scanners such as Mend identify some ecosystems, Rust crates among
+# them, only by hash.
+#
+function restore_sbom_hashes() {
+	local sbom_file="$1"
+	local extract_dir="$2"
+	local hashes tmp
+
+	hashes="$(logmust mktemp)"
+	find "$extract_dir" -name '*.cdx.json' -type f -print0 |
+		xargs -0 -r jq -s '[ .[].components[]?
+		    | select(.purl != null and .hashes != null)
+		    | { (.purl): .hashes } ] | add // {}' >"$hashes" ||
+		die "restore_sbom_hashes: cannot read the SBOMs in '$extract_dir'"
+
+	if [[ -s "$hashes" ]]; then
+		tmp="$(logmust mktemp)"
+		# $h is a jq variable, not a shell one.
+		# shellcheck disable=SC2016
+		logmust jq --slurpfile h "$hashes" '
+		    .components |= map(
+		        if .hashes == null and $h[0][.purl // ""] != null
+		        then .hashes = $h[0][.purl] else . end)' \
+			"$sbom_file" >"$tmp"
+		logmust mv "$tmp" "$sbom_file"
+	fi
+	logmust rm -f "$hashes"
+}
+
+function generate_sbom() {
+	if [[ "$SBOM_DEEP_SCAN" != "true" ]]; then
+		return 0
+	fi
+
+	local debs=("$WORKDIR/artifacts/"*.deb)
+	if [[ ! -e "${debs[0]}" ]]; then
+		die "SBOM_DEEP_SCAN is set but no .deb was found in" \
+			"'$WORKDIR/artifacts'"
+	fi
+
+	#
+	# syft/cyclonedx-cli are part of the generic build tooling installed
+	# by setup.sh (install_sbom_tools()) before any package is built,
+	# rather than something each SBOM_DEEP_SCAN package declares for
+	# itself -- this is a default hook, so what it needs is its own
+	# concern, not its callers'. That install is best-effort, so check
+	# here rather than letting "command not found" surface from the
+	# middle of a scan.
+	#
+	local tool
+	for tool in syft cyclonedx-cli; do
+		command -v "$tool" >/dev/null ||
+			die "'$tool' is not installed, so no SBOM can be" \
+				"generated for '$PACKAGE'. It is provisioned by" \
+				"install_sbom_tools() in setup.sh; check that" \
+				"run's output for why it was skipped."
+	done
+
+	#
+	# jq comes from setup.sh's baseline package install rather than
+	# install_sbom_tools(), but sanitize_sbom() is useless without it, so
+	# fail here rather than part-way through a package's .debs.
+	#
+	if [[ "$CYCLONEDX_FILTERING" != "false" ]]; then
+		command -v jq >/dev/null ||
+			die "'jq' is not installed, so the SBOM for '$PACKAGE'" \
+				"cannot be sanitized. Either install it (setup.sh" \
+				"does so by default) or set CYCLONEDX_FILTERING" \
+				"to 'false' to publish the raw Syft output."
+	fi
+
+	#
+	# One SBOM file per .deb, not per package: a package that emits more
+	# than one .deb (e.g. "zfs" splits into zfs-dkms, zfsutils-linux,
+	# etc.) gets one <deb-filename>.deb.cdx.json per .deb, each a
+	# standalone document scoped to that .deb alone. No merging across
+	# .debs -- keeps a strict 1:1 mapping between a .deb and its BOM,
+	# with the .deb's own filename as the common prefix.
+	#
+	local deb
+	for deb in "${debs[@]}"; do
+		local sbom_file deb_version extract_dir
+		sbom_file="$WORKDIR/artifacts/$(basename "$deb").cdx.json"
+		#
+		# Read the version back out of the .deb itself, rather than
+		# relying on $PACKAGE_VERSION: by this point in the build,
+		# $PACKAGE_VERSION may no longer hold the final,
+		# revision-suffixed version set_changelog() wrote into the
+		# package (e.g. it's empty for packages that don't set it
+		# explicitly themselves, unlike syft/cyclonedx-cli's own
+		# config.sh). dpkg-deb reads the actual, authoritative
+		# version of the artifact being scanned.
+		#
+		deb_version="$(dpkg-deb -f "$deb" Version)"
+
+		#
+		# Scan the .deb's extracted payload rather than the .deb file.
+		# "syft scan <file>.deb" only identifies the archive: its
+		# deb-archive-cataloger reads the control metadata and emits a
+		# single pkg:deb component, never descending into data.tar.*,
+		# so none of the bundled jars/wheels/modules this SBOM
+		# exists to capture are found. That produced valid but empty
+		# documents -- one component for a 1.2GB application -- which
+		# is no more than appliance-build's image-level dpkg scan
+		# already gives for free. Extracting first is what the design
+		# spec prescribed for exactly this case.
+		#
+		extract_dir="$(logmust mktemp -d)"
+		logmust dpkg-deb -x "$deb" "$extract_dir"
+		logmust catalog_npm_lockfiles "$extract_dir"
+
+		#
+		# Full catalogers here, deliberately unlike appliance-build's
+		# 95-generate-sbom.binary hook, which restricts to dpkg. That
+		# restriction exists because a jar sitting somewhere on a whole
+		# rootfs cannot be attributed to the package that placed it;
+		# within a single package's own extracted payload everything
+		# found belongs to that package by construction, which is the
+		# entire point of scanning here rather than at image level.
+		#
+		# Syft's default set for a directory scan is not quite all of
+		# them: it leaves out the catalogers it tags as "image" only.
+		# Two of those matter here. javascript-package-cataloger lists
+		# installed node_modules packages from their package.json;
+		# without it a package that ships a node_modules tree (such as
+		# virtualization's CLI) lists none of it. sbom-cataloger reads
+		# SBOMs shipped in the payload, which is how the documents
+		# catalog_npm_lockfiles() leaves are merged in.
+		#
+		# SYFT_FILE_METADATA_SELECTION=none suppresses Syft's default
+		# per-file "file" component (with SHA-1/SHA-256 hashes and the
+		# scanned path baked in) -- with a whole extracted payload to
+		# walk that would otherwise emit an entry per file.
+		#
+		SYFT_FILE_METADATA_SELECTION=none logmust syft scan "dir:$extract_dir" \
+			--select-catalogers +javascript-package-cataloger,+sbom-cataloger \
+			--source-name "$PACKAGE" \
+			--source-version "$deb_version" \
+			-o "cyclonedx-json@1.6=$sbom_file"
+
+		logmust restore_sbom_hashes "$sbom_file" "$extract_dir"
+		logmust rm -rf "$extract_dir"
+
+		#
+		# Sanitize before validating, so that what is validated is
+		# exactly what is published.
+		#
+		# Only the exact string "false" disables this. Anything else,
+		# including unset, sanitizes: a typo should leave us with a
+		# publishable document rather than silently shipping one that
+		# records our internal paths.
+		#
+		if [[ "$CYCLONEDX_FILTERING" != "false" ]]; then
+			logmust sanitize_sbom "$sbom_file"
+		else
+			echo_bold "CYCLONEDX_FILTERING is 'false': publishing" \
+				"the raw Syft output for $(basename "$deb")."
+		fi
+
+		logmust cyclonedx-cli validate \
+			--input-file "$sbom_file" \
+			--input-format json \
+			--input-version v1_6 \
+			--fail-on-errors
+	done
 }
 
 function set_secret_build_args() {
