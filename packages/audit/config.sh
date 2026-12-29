@@ -29,6 +29,7 @@
 # Ubuntu archive, and the patch lives in this directory.
 #
 DEFAULT_PACKAGE_GIT_URL=none
+SBOM_DEEP_SCAN="false"
 
 PATCH_NAME=auparse-destroy-guard-null.patch
 
