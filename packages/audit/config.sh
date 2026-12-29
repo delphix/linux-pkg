@@ -40,7 +40,7 @@ function fetch() {
 
 	#
 	# The unpacked directory is named after the upstream version, for
-	# example audit-userspace-4.1.2. The glob must match exactly one.
+	# example audit-4.1.2. The glob must match exactly one.
 	#
 	local srcdirs=("$WORKDIR"/source/*/)
 	[[ ${#srcdirs[@]} -eq 1 ]] ||
@@ -56,7 +56,8 @@ function fetch() {
 	logmust patch -p1 --dry-run <"$PKGDIR/patches/$PATCH_NAME"
 
 	logmust cp "$PKGDIR/patches/$PATCH_NAME" debian/patches/
-	echo "$PATCH_NAME" >>debian/patches/series
+	echo "$PATCH_NAME" >>debian/patches/series ||
+		die "failed to add $PATCH_NAME to debian/patches/series"
 }
 
 function prepare() {
