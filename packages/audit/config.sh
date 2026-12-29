@@ -23,7 +23,8 @@
 # when log_format is RAW, which is what the appliance uses. The auparse state
 # is only created for ENRICHED logs, but shutdown always destroys it, and
 # auparse_destroy() has no NULL check in 4.1.2. The upstream fix is in audit 4.2
-# and later. This package carries it until Ubuntu ships it in resolute-updates.
+# and later. This package carries it until Ubuntu ships it in resolute-updates;
+# removing it then is tracked by TOOL-32850.
 #
 # There is no git repository for this package. The source comes from the
 # Ubuntu archive, and the patch lives in this directory.
@@ -48,12 +49,28 @@ function fetch() {
 	logmust mv "${srcdirs[0]}" "$WORKDIR/repo"
 
 	logmust cd "$WORKDIR/repo"
-	if patch -p1 --dry-run --reverse <"$PKGDIR/patches/$PATCH_NAME" \
+	echo "Ubuntu source: $(dpkg-parsechangelog -S Source)" \
+		"$(dpkg-parsechangelog -S Version)" >>"$WORKDIR/artifacts/BUILD_INFO" ||
+		die "failed to record the Ubuntu source version in BUILD_INFO"
+
+	#
+	# Only a "3.0 (quilt)" source applies debian/patches/series at build
+	# time, so for any other format the patch would be silently left out.
+	#
+	[[ "$(cat debian/source/format)" == "3.0 (quilt)" ]] ||
+		die "expected source format '3.0 (quilt)' in debian/source/format"
+
+	#
+	# dpkg-source applies quilt patches with no fuzz, so the dry runs
+	# use -F0 to fail here rather than in dpkg-buildpackage.
+	#
+	if patch -p1 -F0 --dry-run --reverse <"$PKGDIR/patches/$PATCH_NAME" \
 		>/dev/null 2>&1; then
 		die "The Ubuntu audit source already contains $PATCH_NAME." \
-			"Remove packages/audit from linux-pkg."
+			"Remove packages/audit and its entry in" \
+			"package-lists/build/main.pkgs (TOOL-32850)."
 	fi
-	logmust patch -p1 --dry-run <"$PKGDIR/patches/$PATCH_NAME"
+	logmust patch -p1 -F0 --dry-run <"$PKGDIR/patches/$PATCH_NAME"
 
 	logmust cp "$PKGDIR/patches/$PATCH_NAME" debian/patches/
 	echo "$PATCH_NAME" >>debian/patches/series ||

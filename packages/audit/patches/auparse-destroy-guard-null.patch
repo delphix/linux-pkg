@@ -7,8 +7,7 @@ Description: Guard against a NULL pointer in auparse_destroy
 Author: Steve Grubb <ausearch.1@gmail.com>
 Origin: upstream, https://github.com/linux-audit/audit-userspace/commit/7ab38755ec030008db1f2ab4f8655d0372da3a66
 Bug: https://github.com/linux-audit/audit-userspace/issues/527
-Forwarded: not-needed
-Applied-Upstream: 4.2
+Applied-Upstream: 4.2, commit:7ab38755ec030008db1f2ab4f8655d0372da3a66
 Last-Update: 2026-12-24
 ---
 --- a/auparse/auparse.c
