@@ -144,8 +144,8 @@ export DEFAULT_GIT_BRANCH=develop DELPHIX_RELEASE_VERSION=<release version, e.g.
 
 Once merged to `develop`, that package's own automatic PR check (§2) starts existing — **unless
 the new package itself has no git URL, or isn't on the appliance list** (§2's own
-`windows-connector`/`grub2`/`misc-debs`/`containerized-masking` exceptions), in which case it never
-gets this check and needs its own documented manual validation instead. This
+`windows-connector`/`grub2`/`misc-debs`/`audit`/`containerized-masking` exceptions), in which case
+it never gets this check and needs its own documented manual validation instead. This
 specific case — validating `linux-pkg`'s own new-package addition, not a change to that package's
 upstream source — is the one exception to
 [§3.2](#32-manual-full-appliance-build-git-ab-pre-push-from-the-packages-own-repo)'s general rule: run
@@ -173,8 +173,8 @@ conflate the two.)
 
 **This URL-matching can't cover every package, in two distinct ways.** First, `query-packages.sh
 list -o name,git-url appliance` reports `none` for a package whose `config.sh` sets
-`DEFAULT_PACKAGE_GIT_URL=none` — currently `windows-connector`, `grub2`, and `misc-debs` — since
-there's no upstream repository for a PR to match against at all. Second, the `appliance` scope
+`DEFAULT_PACKAGE_GIT_URL=none` — currently `windows-connector`, `grub2`, `misc-debs`, and `audit` —
+since there's no upstream repository for a PR to match against at all. Second, the `appliance` scope
 itself excludes a package even when it does have a real git URL: `containerized-masking` shares
 its URL with `masking` (both point at `dms-core-gate.git`) but is deliberately left off the
 appliance list, so a PR against that URL only ever validates `masking` — a change scoped to
@@ -243,8 +243,10 @@ is no way to build it from a different repository this way. `-b` still works, th
 `-b`) names, so a branch of `dlpx-app-gate.git` can still be built for validation. `grub2` and
 `misc-debs` are a stronger case: their `fetch()` doesn't call git at all — it downloads prebuilt
 artifacts (S3, Artifactory) — so neither `-g` nor `-b` has any effect, and a successful build never
-validates any source you passed in. Check each package's own `config.sh` `fetch()` before assuming
-an override took effect.
+validates any source you passed in. `audit` is the same for `-g`/`-b`: its `fetch()` runs
+`apt-get source audit` and adds `packages/audit/patches/*` to Ubuntu's source package, so it has no
+automatic PR check and `-g`/`-b` have no effect. Check each package's own `config.sh` `fetch()`
+before assuming an override took effect.
 
 Example — build `cloud-init` from a personal fork's branch:
 
