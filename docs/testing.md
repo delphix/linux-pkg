@@ -225,12 +225,10 @@ export DEFAULT_GIT_BRANCH=develop DELPHIX_RELEASE_VERSION=<release version, e.g.
 - `-g` overrides the package's git URL
 - `-b` selects which branch (or other git ref) the source is actually fetched from —
   `fetch_repo_from_git()` passes it directly as a fetch refspec (`git fetch ... "+$PACKAGE_GIT_BRANCH:repo-HEAD"`),
-  so it must name something the remote accepts there, not an arbitrary commit SHA. **One silent
-  exception:** `-b os-upgrade` specifically falls back to `develop` whenever `git_branch_exists()`'s
-  own probe fetch fails — which includes a transient network/auth error, not just the branch
-  genuinely not existing — so a build can succeed having silently validated `develop` instead of
-  `os-upgrade`. Check the build's own logged `repo-HEAD` commit against what you actually intended
-  to test before trusting a green result for this one branch name
+  so it must name something the remote accepts there, not an arbitrary commit SHA. **One
+  exception:** `-b os-upgrade` falls back to `develop` when `git_branch_exists()` finds no
+  `os-upgrade` branch in the repo, and logs a `NOTE:` line saying so. If it can't query the repo
+  at all (network, GitHub or token error), the build fails instead of falling back
 - `-r` is **not** a source selector: it only sets a suffix (`PACKAGE_REVISION`) `set_changelog()`
   appends to the built Debian package's version string. Passing a commit SHA to `-r` changes the
   package version but still builds whatever `-b` (or the default branch) resolves to — it does not

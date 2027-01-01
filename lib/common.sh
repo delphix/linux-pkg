@@ -930,21 +930,38 @@ function git_fetch_helper() {
 }
 
 #
-# Run git fetch with the passed arguments. Git url must be passed as first
-# argument. If FETCH_GIT_TOKEN is set and this is a github repository
-# then pass-in the token when fetching.
+# Return success if branch $2 exists in the git repository at url $1, and
+# failure if it doesn't. Die if the repository can't be queried, since that
+# says nothing about whether the branch exists. If FETCH_GIT_TOKEN is set and
+# this is a github repository then pass-in the token when querying.
 #
 function git_branch_exists() {
+	local orig_url="$1"
 	local git_url="$1"
+	local branch="$2"
 	local label=''
-	shift
+	local rc
 
 	if [[ -n "$FETCH_GIT_TOKEN" ]] &&
 		[[ "$git_url" == https://github.com/* ]]; then
 		git_url="${git_url/https:\/\//https:\/\/${FETCH_GIT_TOKEN}@}"
 		label='[token passed]'
 	fi
-	git fetch "$git_url" "$@" --no-tags --depth=1 || return 1
+	echo "Running: $label git ls-remote --exit-code $orig_url refs/heads/$branch"
+	#
+	# --exit-code makes ls-remote exit 2 when the query succeeds but finds
+	# no matching ref; any other failure exits with a different status.
+	#
+	git ls-remote --exit-code "$git_url" "refs/heads/$branch"
+	rc=$?
+	case $rc in
+	0) return 0 ;;
+	2) return 1 ;;
+	*) die "Could not check whether branch '$branch' exists in" \
+		"$orig_url (git ls-remote exit code $rc; see its error above)." \
+		"Fix the network, GitHub or FETCH_GIT_TOKEN problem and" \
+		"rerun the build." ;;
+	esac
 }
 
 #
@@ -1000,15 +1017,13 @@ function fetch_repo_from_git() {
 		# will successfully build on the new Ubuntu version as well as the old without any changes.
 		# To allow engineering to create the "os-upgrade" branch only in repositories that require
 		# changes for the new Ubuntu version, this block of code will check if the "os-upgrade" branch
-		# exists in the repository and if it does not, it will build off of "develop" instead.
+		# exists in the repository and if it does not, it will build off of "develop" instead. If the
+		# check itself fails, the build fails rather than building "develop" by mistake.
 		#
-		if [[ "$PACKAGE_GIT_BRANCH" == "os-upgrade" ]]; then
-			git_branch_exists "$PACKAGE_GIT_URL" "$PACKAGE_GIT_BRANCH"
-			branch_exists=$?
-			if [[ $branch_exists -ne 0 ]]; then
-				echo "NOTE: The branch 'os-upgrade' does not exist for this repo. Using 'develop' instead."
-				PACKAGE_GIT_BRANCH="develop"
-			fi
+		if [[ "$PACKAGE_GIT_BRANCH" == "os-upgrade" ]] &&
+			! git_branch_exists "$PACKAGE_GIT_URL" "$PACKAGE_GIT_BRANCH"; then
+			echo "NOTE: The branch 'os-upgrade' does not exist for this repo. Using 'develop' instead."
+			PACKAGE_GIT_BRANCH="develop"
 		fi
 
 		logmust git_fetch_helper "$PACKAGE_GIT_URL" --no-tags \
